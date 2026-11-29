@@ -46,7 +46,7 @@ Doplněk VS Code „Úkolník“ (ID `ferbar.taskboard`, verze 0.1.0) pro jednoh
 ## Záměrná omezení a pasti
 - Token jen v SecretStorage, nikdy v nastavení ani v souborech.
 - Notion nepovolí čárku v názvu volby select/status: „nápad, ladí se“ ↔ „nápad (ladí se)“ (`STAV_DO_NOTIONU`, `stavZNotionu`); jinde se čárky v select nahradí „ / “, multi_select se podle čárek rozdělí.
-- Klik na úkol neotevírá Notion: stránku nejde vložit do webview/Simple Browseru (Notion zakazuje rámy) a `openExternal` vyvolá dotaz VS Code na externí web. Záložka je jen ke čtení a obsah je k okamžiku kliknutí.
+- Klik na úkol neotevírá Notion: stránku nejde vložit do webview/Simple Browseru (Notion zakazuje rámy) a `openExternal` vyvolá dotaz VS Code na externí web. Záložka je jen ke čtení a obsah je k okamžiku kliknutí (vlastnosti se při kliknutí načtou znovu přes `nactiUkol()`, v patičce je čas načtení). API Notionu propisuje čerstvé úpravy textu se zpožděním (sekundy), takže hned po editaci může vrátit starší obsah.
 - Hotové úkoly se filtrují až při vykreslení; „Smazat všechny hotové“ bylo záměrně odebráno.
 - Změny v Notionu se nepromítnou okamžitě (žádné webhooky) – až při zobrazení panelu, akci, ↻ nebo intervalu.
 - Mazání = koš Notionu. Import z MD nekontroluje duplicity – znovu nespouštět.

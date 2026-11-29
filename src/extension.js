@@ -88,25 +88,57 @@ function activate(context) {
         }),
     );
 
+    /**
+     * Úkol s čerstvými vlastnostmi z Notionu; zároveň aktualizuje řádek v tabulce.
+     * Při chybě (např. výpadek sítě) vrátí úkol z posledního seznamu.
+     */
+    async function cerstvyUkol(k, id) {
+        const stary = najdiUkol(id);
+        let novy;
+        try {
+            novy = await k.nactiUkol(id);
+        } catch {
+            return stary;
+        }
+        const i = posledniUkoly.findIndex((u) => u.id === id);
+        if (novy.vKosi) {
+            // Smazaný v Notionu – z tabulky pryč
+            if (i >= 0) {
+                posledniUkoly = posledniUkoly.filter((u) => u.id !== id);
+            }
+        } else if (i >= 0) {
+            posledniUkoly = posledniUkoly.map((u) => (u.id === id ? novy : u));
+        }
+        vykresli();
+        aktualizujOdznak(posledniUkoly);
+        return novy;
+    }
+
     async function otevritUkol(id) {
-        const ukol = najdiUkol(id);
         const k = await klientProAkci();
-        if (!ukol || !k) {
+        if (!najdiUkol(id) || !k) {
             return;
         }
-        // Název záložky = název úkolu (bez znaků, které nepatří do cesty)
-        const nazev = ukol.plan.replace(/[\\/?#%*:|"<>]+/g, '-').trim() || 'úkol';
-        const uri = vscode.Uri.from({ scheme: SCHEMA_ZALOZKY, path: `/${nazev}.md`, query: id.replace(/-/g, '') });
+        let ukol;
         try {
+            // Vlastnosti i obsah čerstvě z Notionu (seznam v tabulce může být až několik minut starý)
             const obsah = await vscode.window.withProgress(
-                { location: vscode.ProgressLocation.Window, title: `Načítám ${ukol.plan}…` },
-                () => k.obsahStranky(id),
+                { location: vscode.ProgressLocation.Window, title: `Načítám ${najdiUkol(id).plan}…` },
+                async () => {
+                    ukol = await cerstvyUkol(k, id);
+                    return k.obsahStranky(id);
+                },
             );
+            // Název záložky = název úkolu (bez znaků, které nepatří do cesty)
+            const nazev = ukol.plan.replace(/[\\/?#%*:|"<>]+/g, '-').trim() || 'úkol';
+            const uri = vscode.Uri.from({ scheme: SCHEMA_ZALOZKY, path: `/${nazev}.md`, query: id.replace(/-/g, '') });
+            const nacteno = new Date().toLocaleTimeString('cs-CZ');
             const udaje = [
                 ukol.aplikace && `**Aplikace:** ${ukol.aplikace}`,
                 `**Stav:** ${ukol.stav || 'neuveden'}`,
                 ukol.priorita && `**Priorita:** ${ukol.priorita}`,
                 ukol.datum && `**Vytvořeno:** ${ukol.datum}`,
+                ukol.upraveno && `**Upraveno:** ${ukol.upraveno}`,
             ].filter(Boolean);
             const text = [
                 `# ${ukol.plan}`,
@@ -119,7 +151,7 @@ function activate(context) {
                 '',
                 '---',
                 '',
-                ukol.url ? `[Otevřít v Notionu](${ukol.url})` : '',
+                (ukol.url ? `[Otevřít v Notionu](${ukol.url}) · ` : '') + `*načteno ${nacteno}*`,
             ].join('\n');
             obsahyZalozek.set(uri.toString(), text);
             zmenaZalozky.fire(uri);
@@ -167,12 +199,12 @@ function activate(context) {
      * Úkol se zároveň přepne do stavu „rozpracováno“ (pokud v něm už není).
      */
     async function akceProClauda(id) {
-        const ukol = najdiUkol(id);
         const k = await klientProAkci();
-        if (!ukol || !k) {
+        if (!najdiUkol(id) || !k) {
             return;
         }
         try {
+            const ukol = await cerstvyUkol(k, id);
             const obsah = await k.obsahStranky(id);
             const text = [
                 `## ${ukol.plan}`,
@@ -180,6 +212,7 @@ function activate(context) {
                 `- Stav: ${ukol.stav || 'neuveden'}`,
                 ukol.priorita && `- Priorita: ${ukol.priorita}`,
                 ukol.datum && `- Vytvořeno: ${ukol.datum}`,
+                ukol.upraveno && `- Upraveno: ${ukol.upraveno}`,
                 obsah && `\n${obsah}`,
             ]
                 .filter(Boolean)

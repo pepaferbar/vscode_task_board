@@ -37,6 +37,15 @@ function datumCesky(iso) {
     return m ? `${parseInt(m[3], 10)}. ${parseInt(m[2], 10)}. ${m[1]}` : '';
 }
 
+/** Časové razítko ISO (UTC) → „29. 11. 2026 14:05“ v místním čase; neplatné → ''. */
+function casCesky(iso) {
+    const d = new Date(iso || '');
+    if (isNaN(d.getTime())) {
+        return '';
+    }
+    return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 /** První datum „d. m. rrrr“ v textu → ISO, jinak ''. */
 function datumIso(text) {
     const m = /(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/.exec(text || '');
@@ -244,6 +253,27 @@ function stavZNotionu(nazev) {
     return nazev;
 }
 
+/** Stránka databáze z API → úkol doplňku. */
+function ukolZeStranky(p, zdroj) {
+    const v = p.properties || {};
+    const stav = stavZNotionu(cteniVlastnosti(v[VLASTNOSTI.stav]));
+    const priorita = cteniVlastnosti(v[VLASTNOSTI.priorita]);
+    return {
+        id: p.id,
+        url: p.url,
+        plan: cteniVlastnosti(zdroj.titulek ? v[zdroj.titulek] : undefined) || '(bez názvu)',
+        aplikace: cteniVlastnosti(v[VLASTNOSTI.aplikace]).trim(),
+        stav,
+        stavKlic: normalizujStav(stav),
+        priorita,
+        poradiPriority: poradiPriority(priorita),
+        vytvoreno: p.created_time || '',
+        datum: datumCesky(p.created_time), // datum vytvoření česky
+        upraveno: casCesky(p.last_edited_time), // poslední úprava stránky (místní čas)
+        vKosi: !!(p.in_trash || p.archived),
+    };
+}
+
 // ---------- Klient ----------
 
 class ChybaNotionu extends Error {
@@ -351,25 +381,16 @@ class NotionKlient {
             kurzor = data.has_more ? data.next_cursor : undefined;
         } while (kurzor);
 
-        const ukoly = stranky.map((p) => {
-            const v = p.properties || {};
-            const stav = stavZNotionu(cteniVlastnosti(v[VLASTNOSTI.stav]));
-            const priorita = cteniVlastnosti(v[VLASTNOSTI.priorita]);
-            return {
-                id: p.id,
-                url: p.url,
-                plan: cteniVlastnosti(zdroj.titulek ? v[zdroj.titulek] : undefined) || '(bez názvu)',
-                aplikace: cteniVlastnosti(v[VLASTNOSTI.aplikace]).trim(),
-                stav,
-                stavKlic: normalizujStav(stav),
-                priorita,
-                poradiPriority: poradiPriority(priorita),
-                vytvoreno: p.created_time || '',
-                datum: datumCesky(p.created_time), // datum vytvoření česky
-            };
-        });
+        const ukoly = stranky.map((p) => ukolZeStranky(p, zdroj));
         // Stabilní řazení: priorita, pak vytvoření (dotaz už vrací podle vytvoření)
         return ukoly.sort((a, b) => a.poradiPriority - b.poradiPriority || a.vytvoreno.localeCompare(b.vytvoreno));
+    }
+
+    /** Jeden úkol s čerstvými vlastnostmi přímo z Notionu (při otevření, aby hlavička nebyla ze staršího seznamu). */
+    async nactiUkol(id) {
+        const zdroj = await this.zdrojDat();
+        const p = await this.volej('GET', `/pages/${id}`);
+        return ukolZeStranky(p, zdroj);
     }
 
     /** Vlastnosti pro zápis – jen ty, které ve schématu existují a jejichž typ umíme. */

@@ -1,3 +1,14 @@
+# Změny - 29. 11. 2026
+- **Cíl:** Záložka úkolu a „Kopírovat pro Clauda“ ukazovaly stav, prioritu a název z naposledy obnoveného seznamu (až 5 min starého), ne aktuální z Notionu
+- **Soubory:**
+  - src/notion.js: převod stránky na úkol vytažen do `ukolZeStranky()` (nově i příznak `vKosi`); nová metoda `nactiUkol(id)` (`GET /pages/{id}`)
+  - src/extension.js: nová `cerstvyUkol()` – před otevřením záložky a před kopírováním pro Clauda načte čerstvé vlastnosti, aktualizuje řádek v tabulce a odznak (úkol smazaný v Notionu z tabulky zmizí; při chybě sítě se použije úkol ze seznamu); v patičce záložky čas načtení („načteno HH:MM:SS“)
+  - CLAUDE.md: poznámka v pastech
+- **Cíl:** Datum a čas poslední úpravy úkolu
+- **Soubory:**
+  - src/notion.js: úkol nese `upraveno` (`last_edited_time` stránky jako „d. m. rrrr h:mm“ v místním čase, funkce `casCesky()`)
+  - src/extension.js: řádek „Upraveno“ v hlavičce záložky a v textu „Kopírovat pro Clauda“
+
 # Změny - 18. 11. 2026
 - **Cíl:** Odebrat pole „Dál“, nový úkol dokončit v Notionu, rozdělit podle aplikace, řadit podle priority a data vytvoření (databáze DEV-TASK už má jen Název, Aplikace, Stav, Priority)
 - **Soubory:**
