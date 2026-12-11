@@ -1,3 +1,9 @@
+# Změny - 11. 12. 2026
+- **Cíl:** Záložka úkolu nezobrazovala tabulky a další bloky Notionu
+- **Soubory:**
+  - src/notion.js: `obsahStranky()` vypíše tabulky (řádky `table_row` → tabulka v Markdownu v každé hloubce), nová `potomci()` se stránkováním; sloupce a synchronizované bloky nezvyšují hloubku vnoření; `blokDoMarkdownu()` nově umí toggle, rovnice, obrázky, soubory/video/PDF, záložky a vložený obsah (odkaz), podstránky, databáze a odkazy na stránky
+  - CLAUDE.md: popis převodu
+
 # Změny - 29. 11. 2026
 - **Cíl:** Záložka úkolu a „Kopírovat pro Clauda“ ukazovaly stav, prioritu a název z naposledy obnoveného seznamu (až 5 min starého), ne aktuální z Notionu
 - **Soubory:**

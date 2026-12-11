@@ -187,12 +187,73 @@ function blokDoMarkdownu(b, hloubka) {
             return '```' + (obsah.language && obsah.language !== 'plain text' ? obsah.language : '') + '\n' + prostyText(obsah.rich_text) + '\n```';
         case 'divider':
             return '---';
+        case 'toggle':
+            return `${odsazeni}▸ ${text}`;
+        case 'equation':
+            return `${odsazeni}$$${obsah.expression || ''}$$`;
+        case 'image': {
+            const url = urlSouboru(obsah);
+            return url ? `${odsazeni}![${prostyText(obsah.caption) || 'obrázek'}](${url})` : '';
+        }
+        case 'video':
+        case 'audio':
+        case 'file':
+        case 'pdf': {
+            const url = urlSouboru(obsah);
+            return url ? `${odsazeni}[📎 ${prostyText(obsah.caption) || obsah.name || url}](${url})` : '';
+        }
+        case 'bookmark':
+        case 'embed':
+        case 'link_preview':
+            return obsah.url ? `${odsazeni}[🔗 ${prostyText(obsah.caption) || obsah.url}](${obsah.url})` : '';
+        case 'child_page':
+            return `${odsazeni}📄 ${obsah.title || 'podstránka'}`;
+        case 'child_database':
+            return `${odsazeni}🗃️ ${obsah.title || 'databáze'}`;
+        case 'link_to_page': {
+            const cil = obsah.page_id || obsah.database_id;
+            return cil ? `${odsazeni}[📄 odkaz na stránku](https://www.notion.so/${cil.replace(/-/g, '')})` : '';
+        }
+        case 'column_list':
+        case 'column':
+        case 'synced_block':
+        case 'table':
+        case 'table_row':
+            return ''; // kontejnery – obsah řeší obsahStranky()
         case 'paragraph':
             return text ? `${odsazeni}${text}` : '';
         default:
             return text ? `${odsazeni}${text}` : '';
     }
 }
+
+/** URL souboru bloku (nahraný soubor Notionu nebo externí odkaz). */
+function urlSouboru(obsah) {
+    return (obsah.file && obsah.file.url) || (obsah.external && obsah.external.url) || '';
+}
+
+/** Buňka tabulky → text pro Markdown (bez svislic a zalomení). */
+const bunka = (rtPole) => rtDoMarkdownu(rtPole).replace(/\|/g, '\\|').replace(/\n/g, ' ').trim();
+
+/** Řádky table_row → tabulka v Markdownu (první řádek je vždy hlavička – Markdown jinak neumí). */
+function tabulkaDoMarkdownu(radky, sirka, maHlavicku, odsazeni) {
+    if (radky.length === 0) {
+        return '';
+    }
+    const bunky = radky.map((r) => {
+        const c = ((r.table_row && r.table_row.cells) || []).map(bunka);
+        while (c.length < sirka) {
+            c.push('');
+        }
+        return c;
+    });
+    const radek = (c) => `${odsazeni}| ${c.join(' | ')} |`;
+    const hlavicka = maHlavicku ? bunky.shift() : new Array(sirka).fill(' ');
+    return ['', radek(hlavicka), radek(new Array(sirka).fill('---')), ...bunky.map(radek), ''].join('\n');
+}
+
+// Bloky, které jen seskupují obsah – nezvyšují hloubku vnoření
+const KONTEJNERY = new Set(['column_list', 'column', 'synced_block']);
 
 // ---------- Vlastnosti ----------
 
@@ -466,18 +527,36 @@ class NotionKlient {
     /** Obsah stránky jako Markdown (vnořené bloky do hloubky 3). */
     async obsahStranky(id, hloubka = 0) {
         const radky = [];
+        for (const b of await this.potomci(id)) {
+            if (b.type === 'table') {
+                // Tabulka se vypíše celá v každé hloubce (řádky jsou potomci bloku)
+                const t = b.table || {};
+                radky.push(tabulkaDoMarkdownu(await this.potomci(b.id), t.table_width || 1, t.has_column_header, '  '.repeat(hloubka)));
+                continue;
+            }
+            radky.push(blokDoMarkdownu(b, hloubka));
+            if (!b.has_children || b.type === 'child_page' || b.type === 'child_database') {
+                continue;
+            }
+            if (KONTEJNERY.has(b.type)) {
+                radky.push(await this.obsahStranky(b.id, hloubka));
+            } else if (hloubka < 2) {
+                radky.push(await this.obsahStranky(b.id, hloubka + 1));
+            }
+        }
+        return radky.filter((r, i) => r || (i > 0 && radky[i - 1])).join('\n');
+    }
+
+    /** Všechny přímé potomky bloku nebo stránky (se stránkováním). */
+    async potomci(id) {
+        const vysledek = [];
         let kurzor;
         do {
             const data = await this.volej('GET', `/blocks/${id}/children?page_size=100${kurzor ? `&start_cursor=${kurzor}` : ''}`);
-            for (const b of data.results || []) {
-                radky.push(blokDoMarkdownu(b, hloubka));
-                if (b.has_children && hloubka < 2 && b.type !== 'child_page' && b.type !== 'child_database') {
-                    radky.push(await this.obsahStranky(b.id, hloubka + 1));
-                }
-            }
+            vysledek.push(...(data.results || []));
             kurzor = data.has_more ? data.next_cursor : undefined;
         } while (kurzor);
-        return radky.filter((r, i) => r || (i > 0 && radky[i - 1])).join('\n');
+        return vysledek;
     }
 }
 
