@@ -12,8 +12,7 @@ const { ID_STAVU } = require('./parser');
 /** Značka a barva (CSS proměnná motivu VS Code) podle stavu. */
 const ZNACKY_STAVU = {
     'zadání': ['○', '--vscode-charts-blue'],
-    'nápad': ['💡', '--vscode-charts-yellow'],
-    'nápad, ladí se': ['💡', '--vscode-charts-yellow'],
+    'nápad': ['◇', '--vscode-charts-yellow'],
     'rozpracováno': ['▶', '--vscode-charts-orange'],
     'odloženo': ['⏸', '--vscode-disabledForeground'],
     'hotovo': ['✔', '--vscode-charts-green'],

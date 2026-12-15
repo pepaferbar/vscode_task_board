@@ -11,10 +11,10 @@ Doplněk pro VS Code. Databázi úkolů v **Notionu** zobrazí jako tabulku př�
    |---|---|---|
    | *(titulek)* | Title | název úkolu, jméno sloupce může být libovolné |
    | `Aplikace` | Text (doporučeno), Select nebo Multi-select | |
-   | `Stav` | Select (nebo Status) | volby: `nápad`, `nápad (ladí se)`, `zadání`, `rozpracováno`, `odloženo`, `hotovo` |
+   | `Stav` | Select (nebo Status) | volby: `nápad`, `zadání`, `rozpracováno`, `odloženo`, `hotovo` |
    | `Priority` | Select | volby `High`, `Medium`, `Low` (jde i česky `vysoká`, `střední`, `nízká`); řazení v tabulce |
 
-   Stav „nápad, ladí se“ má v Notionu volbu **„nápad (ladí se)“**, protože Notion nepovolí čárku v názvu volby. Doplněk ji převádí sám. Chybějící volby select si Notion při zápisu založí sám.
+   Chybějící volby select si Notion při zápisu založí sám.
 3. **Sdílení:** v databázi ⋯ → *Connections* → přidat svou integraci.
 4. **Ve VS Code:**
    - paleta příkazů → **Úkolník: Nastavit token Notionu…** → vložit secret. Uloží se do úložiště tajných údajů VS Code, ne do `settings.json`.
@@ -52,7 +52,7 @@ Klik na **značku stavu**, tlačítko **⋯** nebo **pravý klik** na řádek = 
 | Stav | Ikona |
 |---|---|
 | zadání | modrý kroužek |
-| nápad, nápad, ladí se | žlutá žárovka |
+| nápad | žlutý kosočtverec ◇ |
 | rozpracováno | oranžové „play“ |
 | odloženo | šedá pauza |
 | hotovo | zelená fajfka |
@@ -64,7 +64,7 @@ Klik na **značku stavu**, tlačítko **⋯** nebo **pravý klik** na řádek = 
 |---|---|---|
 | `taskBoard.databaze` | prázdné | ID databáze nebo odkaz na ni |
 | `taskBoard.intervalMinut` | `5` | automatické načítání z Notionu (0 = vypnuto) |
-| `taskBoard.badgeStavy` | `["nápad","nápad, ladí se","zadání","rozpracováno"]` | stavy, které se počítají do čísla na ikoně |
+| `taskBoard.badgeStavy` | `["nápad","zadání","rozpracováno"]` | stavy, které se počítají do čísla na ikoně |
 
 Token integrace se nastavuje příkazem **Nastavit token Notionu…** (prázdná hodnota token smaže).
 

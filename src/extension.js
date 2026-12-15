@@ -13,7 +13,7 @@ const KLIC_HOTOVE = 'taskBoard.zobrazitHotove'; // globalState: zobrazovat hotov
 const SCHEMA_ZALOZKY = 'taskboard-ukol'; // virtuální dokumenty pro náhled úkolu v záložce
 
 /** Stavy v kontextovém menu (pořadí životního cyklu); znak před názvem je v package.json. */
-const NABIDKA_STAVU = ['nápad', 'nápad, ladí se', 'zadání', 'rozpracováno', 'odloženo', 'hotovo'];
+const NABIDKA_STAVU = ['nápad', 'zadání', 'rozpracováno', 'odloženo', 'hotovo'];
 const VYCHOZI_STAV = 'nápad'; // stav nově založeného úkolu
 
 /** @param {vscode.ExtensionContext} context */

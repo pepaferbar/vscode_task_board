@@ -68,8 +68,7 @@
         "title": "📋 Kopírovat pro Clauda (celý úkol)",
         "category": "Úkolník"
       },
-      { "command": "taskBoard.stav.napad", "title": "💡 nápad", "category": "Úkolník", "enablement": "stavId != 'napad'" },
-      { "command": "taskBoard.stav.napadLadi", "title": "💡 nápad, ladí se", "category": "Úkolník", "enablement": "stavId != 'napadLadi'" },
+      { "command": "taskBoard.stav.napad", "title": "◇ nápad", "category": "Úkolník", "enablement": "stavId != 'napad'" },
       { "command": "taskBoard.stav.zadani", "title": "○ zadání", "category": "Úkolník", "enablement": "stavId != 'zadani'" },
       { "command": "taskBoard.stav.rozpracovano", "title": "▶ rozpracováno", "category": "Úkolník", "enablement": "stavId != 'rozpracovano'" },
       { "command": "taskBoard.stav.odlozeno", "title": "⏸ odloženo", "category": "Úkolník", "enablement": "stavId != 'odlozeno'" },
@@ -123,7 +122,6 @@
       "webview/context": [
         { "command": "taskBoard.pridat", "when": "webviewId == 'taskBoard.tabulka'", "group": "0_novy@1" },
         { "command": "taskBoard.stav.napad", "when": "webviewId == 'taskBoard.tabulka' && webviewSection == 'ukol'", "group": "1_stav@1" },
-        { "command": "taskBoard.stav.napadLadi", "when": "webviewId == 'taskBoard.tabulka' && webviewSection == 'ukol'", "group": "1_stav@2" },
         { "command": "taskBoard.stav.zadani", "when": "webviewId == 'taskBoard.tabulka' && webviewSection == 'ukol'", "group": "1_stav@3" },
         { "command": "taskBoard.stav.rozpracovano", "when": "webviewId == 'taskBoard.tabulka' && webviewSection == 'ukol'", "group": "1_stav@4" },
         { "command": "taskBoard.stav.odlozeno", "when": "webviewId == 'taskBoard.tabulka' && webviewSection == 'ukol'", "group": "1_stav@5" },
@@ -143,7 +141,6 @@
         { "command": "taskBoard.kopirovat", "when": "false" },
         { "command": "taskBoard.smazat", "when": "false" },
         { "command": "taskBoard.stav.napad", "when": "false" },
-        { "command": "taskBoard.stav.napadLadi", "when": "false" },
         { "command": "taskBoard.stav.zadani", "when": "false" },
         { "command": "taskBoard.stav.rozpracovano", "when": "false" },
         { "command": "taskBoard.stav.odlozeno", "when": "false" },
@@ -171,7 +168,6 @@
           },
           "default": [
             "nápad",
-            "nápad, ladí se",
             "zadání",
             "rozpracováno"
           ],

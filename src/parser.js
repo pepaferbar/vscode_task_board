@@ -2,12 +2,11 @@
 // Musí být tolerantní: chybějící sloupec, sekce nebo neznámý stav nesmí nic shodit.
 'use strict';
 
-const ZNAME_STAVY = ['rozpracováno', 'zadání', 'nápad, ladí se', 'nápad', 'odloženo', 'hotovo'];
+const ZNAME_STAVY = ['rozpracováno', 'zadání', 'nápad', 'odloženo', 'hotovo'];
 
 /** ASCII id stavů pro podmínky `when` v menu (bez diakritiky a čárek). */
 const ID_STAVU = {
     'nápad': 'napad',
-    'nápad, ladí se': 'napadLadi',
     'zadání': 'zadani',
     'rozpracováno': 'rozpracovano',
     'odloženo': 'odlozeno',
@@ -39,7 +38,7 @@ function normalizujStav(s) {
     if (!t) {
         return 'neznámý';
     }
-    // Nejdelší klíče první, aby „nápad, ladí se“ nepropadlo jako „nápad“
+    // Nejdelší klíče první, aby delší stav nepropadl jako jeho předpona
     const kandidati = [...ZNAME_STAVY].sort((a, b) => b.length - a.length);
     return kandidati.find((k) => t === k || t.startsWith(k)) || 'neznámý';
 }

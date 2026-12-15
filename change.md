@@ -1,3 +1,17 @@
+# Změny - 15. 12. 2026
+- **Cíl:** Odebrat stav „nápad, ladí se“
+- **Soubory:**
+  - src/extension.js: stav pryč z `NABIDKA_STAVU`
+  - src/parser.js: stav pryč ze známých stavů a z mapy `napadLadi`
+  - src/notion.js: `STAV_DO_NOTIONU` prázdný (převod „nápad (ladí se)“ zrušen, mechanismus zůstal)
+  - src/tabulka.js: ikona stavu pryč
+  - package.json: příkaz `taskBoard.stav.napadLadi` a jeho menu pryč, stav pryč z výchozích `badgeStavy`
+  - README.md, CLAUDE.md: popis
+- **Cíl:** Položka „nápad“ v kontextovém menu byla odsazená (emoji 💡 je širší než ostatní značky)
+- **Soubory:**
+  - package.json, src/tabulka.js: značka stavu nápad 💡 → ◇ (barva v tabulce zůstává žlutá)
+  - README.md: popis značky
+
 # Změny - 11. 12. 2026
 - **Cíl:** Záložka úkolu nezobrazovala tabulky a další bloky Notionu
 - **Soubory:**

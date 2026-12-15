@@ -21,10 +21,10 @@ Doplněk VS Code „Úkolník“ (ID `ferbar.taskboard`, verze 0.1.0) pro jednoh
 
 ## Příkazy a nastavení
 - Záhlaví panelu: `taskBoard.pridat` (jen název, stav „nápad“, pak `openExternal` na novou stránku – zbytek se vyplní v Notionu), `taskBoard.obnovit`, `taskBoard.otevritSoubor` (otevře databázi v Notionu přes `openExternal`; ID příkazu zůstalo z doby MD), přepínač `taskBoard.zobrazitHotove` ↔ `taskBoard.skrytHotove` (prohazuje je kontext `taskBoard.zobrazitHotove`).
-- Kontextové menu řádku: `taskBoard.stav.{napad,napadLadi,zadani,rozpracovano,odlozeno,hotovo}` (`enablement: stavId != …`), `taskBoard.kopirovat`, `taskBoard.smazat`; v paletě skryté (`when: false`).
+- Kontextové menu řádku: `taskBoard.stav.{napad,zadani,rozpracovano,odlozeno,hotovo}` (`enablement: stavId != …`), `taskBoard.kopirovat`, `taskBoard.smazat`; v paletě skryté (`when: false`).
 - Jen paleta: `taskBoard.nastavitToken` (prázdná hodnota token smaže), `taskBoard.importovatMd`.
 - Nastavení: `taskBoard.databaze` (ID nebo odkaz na databázi či stránku), `taskBoard.intervalMinut` (výchozí 5, 0 = vypnuto), `taskBoard.badgeStavy` (stavy počítané do odznaku).
-- Známé stavy: `nápad`, `nápad, ladí se`, `zadání`, `rozpracováno`, `odloženo`, `hotovo`; jiné = `neznámý`.
+- Známé stavy: `nápad`, `zadání`, `rozpracováno`, `odloženo`, `hotovo`; jiné = `neznámý`.
 
 ## Databáze (Notion)
 - Stránka „DEV-TASK“ → databáze „Úkoly“ (data source `41976a99-2746-8170-93c2-000b0f869d21`), v nastavení stačí odkaz na DEV-TASK.
@@ -45,7 +45,7 @@ Doplněk VS Code „Úkolník“ (ID `ferbar.taskboard`, verze 0.1.0) pro jednoh
 
 ## Záměrná omezení a pasti
 - Token jen v SecretStorage, nikdy v nastavení ani v souborech.
-- Notion nepovolí čárku v názvu volby select/status: „nápad, ladí se“ ↔ „nápad (ladí se)“ (`STAV_DO_NOTIONU`, `stavZNotionu`); jinde se čárky v select nahradí „ / “, multi_select se podle čárek rozdělí.
+- Notion nepovolí čárku v názvu volby select/status: stavy s čárkou by měly v Notionu jiný zápis (`STAV_DO_NOTIONU`, `stavZNotionu`, teď prázdné); jinde se čárky v select nahradí „ / “, multi_select se podle čárek rozdělí.
 - Klik na úkol neotevírá Notion: stránku nejde vložit do webview/Simple Browseru (Notion zakazuje rámy) a `openExternal` vyvolá dotaz VS Code na externí web. Odkazy na nahrané soubory a obrázky Notionu platí jen asi hodinu. Záložka je jen ke čtení a obsah je k okamžiku kliknutí (vlastnosti se při kliknutí načtou znovu přes `nactiUkol()`, v patičce je čas načtení). API Notionu propisuje čerstvé úpravy textu se zpožděním (sekundy), takže hned po editaci může vrátit starší obsah.
 - Hotové úkoly se filtrují až při vykreslení; „Smazat všechny hotové“ bylo záměrně odebráno.
 - Změny v Notionu se nepromítnou okamžitě (žádné webhooky) – až při zobrazení panelu, akci, ↻ nebo intervalu.

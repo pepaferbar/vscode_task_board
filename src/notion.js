@@ -22,7 +22,7 @@ function poradiPriority(priorita) {
 }
 
 /** Notion nepovolí čárku v názvu volby select/status – stavy s čárkou mají v Notionu jiný zápis. */
-const STAV_DO_NOTIONU = { 'nápad, ladí se': 'nápad (ladí se)' };
+const STAV_DO_NOTIONU = {};
 
 /** Z URL nebo textu vytáhne ID databáze (32 hex znaků, případně s pomlčkami). */
 function idZOdkazu(s) {
@@ -304,7 +304,7 @@ function zapisVlastnosti(typ, hodnota) {
     }
 }
 
-/** Název stavu z Notionu → klíč doplňku („nápad (ladí se)“ → „nápad, ladí se“). */
+/** Název stavu z Notionu → klíč doplňku (podle STAV_DO_NOTIONU). */
 function stavZNotionu(nazev) {
     for (const [nas, jejich] of Object.entries(STAV_DO_NOTIONU)) {
         if (nazev.trim().toLowerCase() === jejich) {
