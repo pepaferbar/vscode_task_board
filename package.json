@@ -4,7 +4,7 @@
   "description": "Zobrazí databázi úkolů v Notionu jako tabulku v postranní liště s ikonami podle stavu a odznakem počtu otevřených úkolů.",
   "version": "0.1.0",
   "publisher": "ferbar",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.82.0"
   },
