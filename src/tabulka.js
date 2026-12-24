@@ -1,8 +1,8 @@
 // Tabulka plánů přímo v postranním panelu (webview view).
 // Úkoly rozdělené do skupin podle aplikace (abecedně, „Bez aplikace“ na konci);
 // pořadí uvnitř skupiny přichází z Notion klienta (priorita, pak datum vytvoření).
-// Úzký panel: Plán / Stav / Vytvořeno, priorita menším písmem pod plánem.
-// Široký panel (≥ 520 px): Plán / Priorita / Stav / Vytvořeno vedle sebe.
+// Úkol má dva řádky: název | značka stavu a ⋯ úplně vpravo; datum poslední úpravy | priorita zarovnaná doprava se značkou stavu.
+// Široký panel (≥ 520 px) má před značkou i text stavu.
 // Klik na řádek = zobrazit úkol v záložce (náhled Markdownu),
 // značka stavu, tlačítko ⋯ nebo pravý klik = nativní kontextové menu (stav, kopírovat pro Clauda, smazat).
 'use strict';
@@ -44,12 +44,6 @@ function esc(s) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
-}
-
-/** Krátké datum pro úzký panel: „4. 11. 2026 (upraveno 6. 11.)“ → „4. 11.“ */
-function kratkeDatum(d) {
-    const m = /(\d{1,2})\.\s*(\d{1,2})\./.exec(d || '');
-    return m ? `${m[1]}. ${m[2]}.` : d || '';
 }
 
 function nonce() {
@@ -119,22 +113,23 @@ class TabulkaPlanu {
             const priorita = u.priorita
                 ? `<span class="priorita" style="color: var(${BARVY_PRIORIT[u.poradiPriority] || BARVY_PRIORIT[2]})">${esc(u.priorita)}</span>`
                 : '';
-            const tip = [u.plan, u.aplikace, u.stav, u.priorita && `Priorita: ${u.priorita}`, u.datum && `Vytvořeno: ${u.datum}`]
+            const tip = [u.plan, u.aplikace, u.stav, u.priorita && `Priorita: ${u.priorita}`, u.upraveno && `Upraveno: ${u.upraveno}`, u.datum && `Vytvořeno: ${u.datum}`]
                 .filter(Boolean)
                 .join('\n');
             // Kontext pro pravý klik (menu webview/context v package.json)
             const kontext = esc(JSON.stringify({ webviewSection: 'ukol', id: u.id, stavId: ID_STAVU[u.stavKlic] || 'neznamy', preventDefaultContextMenuItems: true }));
             return `<tr class="ukol" data-id="${esc(u.id)}" data-vscode-context="${kontext}" tabindex="0" title="${esc(tip)}">
-  <td class="plan">${esc(u.plan)}${priorita ? `<div class="pod uzky">${priorita}</div>` : ''}</td>
-  <td class="siroky">${priorita}</td>
-  <td class="stav"><span class="znacka" title="Akce (změnit stav…)" style="color: var(${barva})">${znacka}</span><span class="siroky">${esc(u.stav)}</span></td>
-  <td class="datum"><span class="uzky">${esc(kratkeDatum(u.datum))}</span><span class="siroky">${esc(u.datum)}</span></td>
-  <td class="akce"><button class="tlacitko" title="Akce">⋯</button></td>
+  <td><div class="mrizka">
+    <div class="plan">${esc(u.plan)}</div>
+    <div class="stav"><span class="siroky">${esc(u.stav)}</span><span class="znacka" title="Akce (změnit stav…)" style="color: var(${barva})">${znacka}</span></div>
+    <button class="tlacitko" title="Akce">⋯</button>
+    <div class="pod"><span>${esc(u.upraveno)}</span>${priorita}</div>
+  </div></td>
 </tr>`;
         };
         const radky = seskupPodleAplikace(this.ukoly)
             .map(
-                (sk) => `<tr class="skupina"><td colspan="5">${esc(sk.nazev)} <span class="pocet">${sk.ukoly.length}</span></td></tr>
+                (sk) => `<tr class="skupina"><td>${esc(sk.nazev)} <span class="pocet">${sk.ukoly.length}</span></td></tr>
 ${sk.ukoly.map(radek).join('\n')}`,
             )
             .join('\n');
@@ -150,8 +145,7 @@ ${sk.ukoly.map(radek).join('\n')}`,
   .zprava { color: var(--vscode-descriptionForeground); padding: 8px 4px; }
   .poznamka { color: var(--vscode-descriptionForeground); font-size: .9em; padding: 6px 4px 0; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--vscode-editorWidget-border, rgba(128,128,128,.25)); vertical-align: top; }
-  th { color: var(--vscode-descriptionForeground); font-weight: 600; font-size: .9em; position: sticky; top: 0; background: var(--vscode-sideBar-background); }
+  td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--vscode-editorWidget-border, rgba(128,128,128,.25)); vertical-align: top; }
   tbody tr.ukol { cursor: pointer; }
   tbody tr.ukol:hover { background: var(--vscode-list-hoverBackground); }
   tr.skupina td { font-weight: 600; font-size: .85em; text-transform: uppercase; letter-spacing: .04em; color: var(--vscode-descriptionForeground); padding-top: 12px; border-bottom: 1px solid var(--vscode-focusBorder, rgba(128,128,128,.5)); }
@@ -159,28 +153,26 @@ ${sk.ukoly.map(radek).join('\n')}`,
   .pocet { font-weight: normal; opacity: .8; margin-left: 4px; }
   .priorita { font-size: .9em; }
   tbody tr:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
-  .plan { font-weight: 600; }
-  .pod { font-weight: normal; font-size: .9em; color: var(--vscode-descriptionForeground); margin-top: 2px; }
-  .stav, .datum { white-space: nowrap; }
-  .znacka { display: inline-block; width: 1.4em; text-align: center; cursor: pointer; border-radius: 3px; }
+  .mrizka { display: grid; grid-template-columns: 1fr auto auto; }
+  .plan { font-weight: 600; overflow-wrap: anywhere; }
+  /* Datum a priorita přes první dva sloupce – priorita končí pod značkou stavu, ne pod ⋯ */
+  .pod { grid-column: 1 / 3; display: flex; justify-content: space-between; gap: 8px; padding-right: 3px; font-weight: normal; font-size: .9em; color: var(--vscode-descriptionForeground); margin-top: 2px; }
+  .stav { white-space: nowrap; padding-left: 8px; }
+  .znacka { display: inline-block; box-sizing: border-box; width: 1.4em; padding-right: 3px; text-align: right; cursor: pointer; border-radius: 3px; }
   .znacka:hover { background: var(--vscode-toolbar-hoverBackground); }
-  td.akce, th.akce { width: 1.6em; padding-left: 0; padding-right: 0; text-align: center; }
-  .tlacitko { visibility: hidden; background: none; border: none; color: var(--vscode-foreground); cursor: pointer; padding: 0 4px; border-radius: 3px; font-size: 1.1em; line-height: 1.2; }
+  .tlacitko { align-self: start; visibility: hidden; background: none; border: none; color: var(--vscode-foreground); cursor: pointer; padding: 0 4px; border-radius: 3px; font-size: 1.1em; line-height: 1.2; }
   tr:hover .tlacitko, tr:focus-within .tlacitko { visibility: visible; }
   .tlacitko:hover { background: var(--vscode-toolbar-hoverBackground); }
-  /* Úzký panel: jen Plán / Stav / Datum */
+  /* Text stavu jen v širokém panelu */
   .siroky { display: none; }
   @media (min-width: 520px) {
-    .siroky { display: revert; }
-    span.siroky { display: inline; }
-    .uzky { display: none; }
+    .siroky { display: inline; }
   }
 </style>
 </head>
 <body>
 ${this.zprava ? `<p class="zprava">${esc(this.zprava)}</p>` : ''}
 ${this.ukoly.length ? `<table>
-<thead><tr><th>Plán</th><th class="siroky">Priorita</th><th>Stav</th><th>Vytvořeno</th><th class="akce"></th></tr></thead>
 <tbody>
 ${radky}
 </tbody>

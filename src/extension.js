@@ -213,6 +213,7 @@ function activate(context) {
                 ukol.priorita && `- Priorita: ${ukol.priorita}`,
                 ukol.datum && `- Vytvořeno: ${ukol.datum}`,
                 ukol.upraveno && `- Upraveno: ${ukol.upraveno}`,
+                ukol.url && `- Notion: ${ukol.url}`,
                 obsah && `\n${obsah}`,
             ]
                 .filter(Boolean)

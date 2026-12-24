@@ -1,3 +1,18 @@
+# Změny - 24. 12. 2026
+- **Cíl:** Úprava zobrazení tabulky – delší název, značka stavu a ⋯ úplně vpravo, datum poslední úpravy místo vytvoření
+- **Soubory:**
+  - src/tabulka.js: úkol na dva řádky (název | značka stavu a ⋯; datum poslední úpravy | priorita zarovnaná doprava se značkou), bez záhlaví sloupců; datum vytvoření jen v bublině; stejné rozložení v úzkém i širokém panelu (od 520 px navíc text stavu); `kratkeDatum()` zrušena
+  - package.json: „Nový úkol…“ pryč z kontextového menu (zůstává ＋ v záhlaví a paleta příkazů)
+  - README.md, CLAUDE.md: popis
+- **Cíl:** Sloupec Aplikace v Notionu jako výběr ze seznamu
+- **Soubory:**
+  - Notion (mimo repo): `Aplikace` změněna z textu na select (34 voleb: aplikace ferbar.net, hry, kořenové projekty, `ostatní`); „games (Zkoumej)“ u 2 úkolů → `zkoumej`
+  - README.md, CLAUDE.md: popis vlastnosti (kód beze změny, select už uměl)
+- **Cíl:** „Kopírovat pro Clauda“ obsahuje i odkaz na úkol v Notionu
+- **Soubory:**
+  - src/extension.js: řádek „Notion: <odkaz>“ v kopírovaném textu
+  - README.md: popis
+
 # Změny - 15. 12. 2026
 - **Cíl:** Odebrat stav „nápad, ladí se“
 - **Soubory:**

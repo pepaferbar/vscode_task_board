@@ -120,7 +120,6 @@
         }
       ],
       "webview/context": [
-        { "command": "taskBoard.pridat", "when": "webviewId == 'taskBoard.tabulka'", "group": "0_novy@1" },
         { "command": "taskBoard.stav.napad", "when": "webviewId == 'taskBoard.tabulka' && webviewSection == 'ukol'", "group": "1_stav@1" },
         { "command": "taskBoard.stav.zadani", "when": "webviewId == 'taskBoard.tabulka' && webviewSection == 'ukol'", "group": "1_stav@3" },
         { "command": "taskBoard.stav.rozpracovano", "when": "webviewId == 'taskBoard.tabulka' && webviewSection == 'ukol'", "group": "1_stav@4" },
